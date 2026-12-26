@@ -1,0 +1,109 @@
+syntax = "proto3";
+
+package tandem.v1;
+
+option go_package = "tandem/gen";
+
+import "google/protobuf/struct.proto";
+
+message Field {
+  string name = 1;
+  string type = 2; // string | number
+  string description = 3;
+}
+
+message Record {
+  string id = 1;
+  map<string, google.protobuf.Value> values = 2;
+}
+
+message Change {
+  string record_id = 1;
+  string field = 2;
+  google.protobuf.Value old = 3;
+  google.protobuf.Value new = 4;
+}
+
+// Entry is one item of the commit log. The workspace is the replay of all entries.
+message Entry {
+  int64 seq = 1;
+  string tx_id = 2;
+  string user = 3;
+  string kind = 4; // seed | edit | program
+  repeated Change changes = 5;
+  string program_hash = 6;
+  int64 unix_ms = 7;
+  int32 omitted = 8; // changes left out of a Snapshot's history; 0 in the log
+}
+
+message Snapshot {
+  int64 seq = 1;
+  repeated Field fields = 2;
+  repeated Record records = 3;
+  repeated Entry history = 4; // newest first
+}
+
+message Proposal {
+  string id = 1;
+  string program = 2;
+  string program_hash = 3;
+  string diff_hash = 4;
+  repeated Change changes = 5;
+  int64 base_seq = 6;
+}
+
+message EditRequest {
+  string user = 1;
+  string tx_id = 2; // chosen by the client, so a retried edit applies once
+  string record_id = 3;
+  string field = 4;
+  google.protobuf.Value value = 5;
+}
+
+message EditResponse {
+  int64 seq = 1;
+}
+
+message ProposeRequest {
+  string user = 1;
+  string program = 2;
+}
+
+message ApproveRequest {
+  string user = 1;
+  string proposal_id = 2;
+  string program_hash = 3;
+  string diff_hash = 4;
+}
+
+message ApproveResponse {
+  oneof result {
+    int64 committed_seq = 1;
+    // The diff on current state differs from the approved one. Nothing was
+    // committed. An empty change list means there is nothing left to change.
+    Proposal changed = 2;
+  }
+}
+
+message WatchRequest {}
+
+service Sequencer {
+  rpc Edit(EditRequest) returns (EditResponse);
+  rpc Propose(ProposeRequest) returns (Proposal);
+  rpc Approve(ApproveRequest) returns (ApproveResponse);
+  rpc Watch(WatchRequest) returns (stream Snapshot);
+}
+
+message RunRequest {
+  string program = 1;
+  string input = 2; // records as JSON
+}
+
+message RunResponse {
+  string output = 1;     // untrusted; the sequencer decodes it strictly
+  string error_code = 2; // a fixed code, never exception text
+}
+
+service Runner {
+  rpc Run(RunRequest) returns (RunResponse);
+}
