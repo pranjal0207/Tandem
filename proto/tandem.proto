@@ -43,6 +43,13 @@ message Snapshot {
   repeated Entry history = 4; // newest first
 }
 
+// Update is one Watch message: the whole workspace first, then only the entries
+// committed since the previous message.
+message Update {
+  Snapshot snapshot = 1; // set on the first message only
+  repeated Entry entries = 2; // oldest first, never truncated
+}
+
 message Proposal {
   string id = 1;
   string program = 2;
@@ -91,7 +98,7 @@ service Sequencer {
   rpc Edit(EditRequest) returns (EditResponse);
   rpc Propose(ProposeRequest) returns (Proposal);
   rpc Approve(ApproveRequest) returns (ApproveResponse);
-  rpc Watch(WatchRequest) returns (stream Snapshot);
+  rpc Watch(WatchRequest) returns (stream Update);
 }
 
 message RunRequest {

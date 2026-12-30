@@ -12,6 +12,23 @@ type Proposal = { id: string; program: string; programHash: string; diffHash: st
 // approved is set when the diff on current state differs from the one approved.
 type Pending = Proposal & { approved?: Change[] }
 
+// applyEntries brings a snapshot up to date. It trims history as the server's snapshot does.
+function applyEntries(snapshot: Snapshot, entries: Entry[]): Snapshot {
+  const rows = new Map(snapshot.records.map((r) => [r.id, r]))
+  for (const c of entries.flatMap((e) => e.changes)) {
+    const row = rows.get(c.recordId)!
+    rows.set(c.recordId, { ...row, values: { ...row.values, [c.field]: c.new } })
+  }
+  const newest = entries.toReversed().map((e) =>
+    ({ ...e, changes: e.changes.slice(0, 20), omitted: Math.max(0, e.changes.length - 20) }))
+  return {
+    ...snapshot,
+    seq: entries.at(-1)?.seq ?? snapshot.seq,
+    records: [...rows.values()],
+    history: [...newest, ...snapshot.history].slice(0, 20),
+  }
+}
+
 function useGateway() {
   const [snapshot, setSnapshot] = useState<Snapshot>()
   const [user, setUser] = useState('')
@@ -41,6 +58,7 @@ function useGateway() {
         const msg = JSON.parse(event.data)
         if (msg.type === 'hello') { setUser(msg.user); setModel(msg.model) }
         if (msg.type === 'snapshot') setSnapshot(msg.data)
+        else if (msg.type === 'entries') setSnapshot((old) => old && applyEntries(old, msg.data.entries))
         else if (msg.type !== 'hello') setBusy('')
         if (msg.type === 'error') setError(msg.message)
         if (msg.type === 'proposal') setPending(msg.data)

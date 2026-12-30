@@ -32,7 +32,7 @@ type SequencerClient interface {
 	Edit(ctx context.Context, in *EditRequest, opts ...grpc.CallOption) (*EditResponse, error)
 	Propose(ctx context.Context, in *ProposeRequest, opts ...grpc.CallOption) (*Proposal, error)
 	Approve(ctx context.Context, in *ApproveRequest, opts ...grpc.CallOption) (*ApproveResponse, error)
-	Watch(ctx context.Context, in *WatchRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[Snapshot], error)
+	Watch(ctx context.Context, in *WatchRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[Update], error)
 }
 
 type sequencerClient struct {
@@ -73,13 +73,13 @@ func (c *sequencerClient) Approve(ctx context.Context, in *ApproveRequest, opts 
 	return out, nil
 }
 
-func (c *sequencerClient) Watch(ctx context.Context, in *WatchRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[Snapshot], error) {
+func (c *sequencerClient) Watch(ctx context.Context, in *WatchRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[Update], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	stream, err := c.cc.NewStream(ctx, &Sequencer_ServiceDesc.Streams[0], Sequencer_Watch_FullMethodName, cOpts...)
 	if err != nil {
 		return nil, err
 	}
-	x := &grpc.GenericClientStream[WatchRequest, Snapshot]{ClientStream: stream}
+	x := &grpc.GenericClientStream[WatchRequest, Update]{ClientStream: stream}
 	if err := x.ClientStream.SendMsg(in); err != nil {
 		return nil, err
 	}
@@ -90,7 +90,7 @@ func (c *sequencerClient) Watch(ctx context.Context, in *WatchRequest, opts ...g
 }
 
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
-type Sequencer_WatchClient = grpc.ServerStreamingClient[Snapshot]
+type Sequencer_WatchClient = grpc.ServerStreamingClient[Update]
 
 // SequencerServer is the server API for Sequencer service.
 // All implementations must embed UnimplementedSequencerServer
@@ -99,7 +99,7 @@ type SequencerServer interface {
 	Edit(context.Context, *EditRequest) (*EditResponse, error)
 	Propose(context.Context, *ProposeRequest) (*Proposal, error)
 	Approve(context.Context, *ApproveRequest) (*ApproveResponse, error)
-	Watch(*WatchRequest, grpc.ServerStreamingServer[Snapshot]) error
+	Watch(*WatchRequest, grpc.ServerStreamingServer[Update]) error
 	mustEmbedUnimplementedSequencerServer()
 }
 
@@ -119,7 +119,7 @@ func (UnimplementedSequencerServer) Propose(context.Context, *ProposeRequest) (*
 func (UnimplementedSequencerServer) Approve(context.Context, *ApproveRequest) (*ApproveResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Approve not implemented")
 }
-func (UnimplementedSequencerServer) Watch(*WatchRequest, grpc.ServerStreamingServer[Snapshot]) error {
+func (UnimplementedSequencerServer) Watch(*WatchRequest, grpc.ServerStreamingServer[Update]) error {
 	return status.Error(codes.Unimplemented, "method Watch not implemented")
 }
 func (UnimplementedSequencerServer) mustEmbedUnimplementedSequencerServer() {}
@@ -202,11 +202,11 @@ func _Sequencer_Watch_Handler(srv interface{}, stream grpc.ServerStream) error {
 	if err := stream.RecvMsg(m); err != nil {
 		return err
 	}
-	return srv.(SequencerServer).Watch(m, &grpc.GenericServerStream[WatchRequest, Snapshot]{ServerStream: stream})
+	return srv.(SequencerServer).Watch(m, &grpc.GenericServerStream[WatchRequest, Update]{ServerStream: stream})
 }
 
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
-type Sequencer_WatchServer = grpc.ServerStreamingServer[Snapshot]
+type Sequencer_WatchServer = grpc.ServerStreamingServer[Update]
 
 // Sequencer_ServiceDesc is the grpc.ServiceDesc for Sequencer service.
 // It's only intended for direct use with grpc.RegisterService,

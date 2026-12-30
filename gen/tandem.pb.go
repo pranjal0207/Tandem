@@ -371,6 +371,60 @@ func (x *Snapshot) GetHistory() []*Entry {
 	return nil
 }
 
+// Update is one Watch message: the whole workspace first, then only the entries
+// committed since the previous message.
+type Update struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Snapshot      *Snapshot              `protobuf:"bytes,1,opt,name=snapshot,proto3" json:"snapshot,omitempty"` // set on the first message only
+	Entries       []*Entry               `protobuf:"bytes,2,rep,name=entries,proto3" json:"entries,omitempty"`   // oldest first, never truncated
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Update) Reset() {
+	*x = Update{}
+	mi := &file_tandem_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Update) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Update) ProtoMessage() {}
+
+func (x *Update) ProtoReflect() protoreflect.Message {
+	mi := &file_tandem_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Update.ProtoReflect.Descriptor instead.
+func (*Update) Descriptor() ([]byte, []int) {
+	return file_tandem_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *Update) GetSnapshot() *Snapshot {
+	if x != nil {
+		return x.Snapshot
+	}
+	return nil
+}
+
+func (x *Update) GetEntries() []*Entry {
+	if x != nil {
+		return x.Entries
+	}
+	return nil
+}
+
 type Proposal struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -385,7 +439,7 @@ type Proposal struct {
 
 func (x *Proposal) Reset() {
 	*x = Proposal{}
-	mi := &file_tandem_proto_msgTypes[5]
+	mi := &file_tandem_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -397,7 +451,7 @@ func (x *Proposal) String() string {
 func (*Proposal) ProtoMessage() {}
 
 func (x *Proposal) ProtoReflect() protoreflect.Message {
-	mi := &file_tandem_proto_msgTypes[5]
+	mi := &file_tandem_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -410,7 +464,7 @@ func (x *Proposal) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Proposal.ProtoReflect.Descriptor instead.
 func (*Proposal) Descriptor() ([]byte, []int) {
-	return file_tandem_proto_rawDescGZIP(), []int{5}
+	return file_tandem_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *Proposal) GetId() string {
@@ -468,7 +522,7 @@ type EditRequest struct {
 
 func (x *EditRequest) Reset() {
 	*x = EditRequest{}
-	mi := &file_tandem_proto_msgTypes[6]
+	mi := &file_tandem_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -480,7 +534,7 @@ func (x *EditRequest) String() string {
 func (*EditRequest) ProtoMessage() {}
 
 func (x *EditRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tandem_proto_msgTypes[6]
+	mi := &file_tandem_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -493,7 +547,7 @@ func (x *EditRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EditRequest.ProtoReflect.Descriptor instead.
 func (*EditRequest) Descriptor() ([]byte, []int) {
-	return file_tandem_proto_rawDescGZIP(), []int{6}
+	return file_tandem_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *EditRequest) GetUser() string {
@@ -540,7 +594,7 @@ type EditResponse struct {
 
 func (x *EditResponse) Reset() {
 	*x = EditResponse{}
-	mi := &file_tandem_proto_msgTypes[7]
+	mi := &file_tandem_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -552,7 +606,7 @@ func (x *EditResponse) String() string {
 func (*EditResponse) ProtoMessage() {}
 
 func (x *EditResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tandem_proto_msgTypes[7]
+	mi := &file_tandem_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -565,7 +619,7 @@ func (x *EditResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EditResponse.ProtoReflect.Descriptor instead.
 func (*EditResponse) Descriptor() ([]byte, []int) {
-	return file_tandem_proto_rawDescGZIP(), []int{7}
+	return file_tandem_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *EditResponse) GetSeq() int64 {
@@ -585,7 +639,7 @@ type ProposeRequest struct {
 
 func (x *ProposeRequest) Reset() {
 	*x = ProposeRequest{}
-	mi := &file_tandem_proto_msgTypes[8]
+	mi := &file_tandem_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -597,7 +651,7 @@ func (x *ProposeRequest) String() string {
 func (*ProposeRequest) ProtoMessage() {}
 
 func (x *ProposeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tandem_proto_msgTypes[8]
+	mi := &file_tandem_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -610,7 +664,7 @@ func (x *ProposeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProposeRequest.ProtoReflect.Descriptor instead.
 func (*ProposeRequest) Descriptor() ([]byte, []int) {
-	return file_tandem_proto_rawDescGZIP(), []int{8}
+	return file_tandem_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ProposeRequest) GetUser() string {
@@ -639,7 +693,7 @@ type ApproveRequest struct {
 
 func (x *ApproveRequest) Reset() {
 	*x = ApproveRequest{}
-	mi := &file_tandem_proto_msgTypes[9]
+	mi := &file_tandem_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -651,7 +705,7 @@ func (x *ApproveRequest) String() string {
 func (*ApproveRequest) ProtoMessage() {}
 
 func (x *ApproveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tandem_proto_msgTypes[9]
+	mi := &file_tandem_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -664,7 +718,7 @@ func (x *ApproveRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApproveRequest.ProtoReflect.Descriptor instead.
 func (*ApproveRequest) Descriptor() ([]byte, []int) {
-	return file_tandem_proto_rawDescGZIP(), []int{9}
+	return file_tandem_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ApproveRequest) GetUser() string {
@@ -708,7 +762,7 @@ type ApproveResponse struct {
 
 func (x *ApproveResponse) Reset() {
 	*x = ApproveResponse{}
-	mi := &file_tandem_proto_msgTypes[10]
+	mi := &file_tandem_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -720,7 +774,7 @@ func (x *ApproveResponse) String() string {
 func (*ApproveResponse) ProtoMessage() {}
 
 func (x *ApproveResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tandem_proto_msgTypes[10]
+	mi := &file_tandem_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -733,7 +787,7 @@ func (x *ApproveResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApproveResponse.ProtoReflect.Descriptor instead.
 func (*ApproveResponse) Descriptor() ([]byte, []int) {
-	return file_tandem_proto_rawDescGZIP(), []int{10}
+	return file_tandem_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ApproveResponse) GetResult() isApproveResponse_Result {
@@ -787,7 +841,7 @@ type WatchRequest struct {
 
 func (x *WatchRequest) Reset() {
 	*x = WatchRequest{}
-	mi := &file_tandem_proto_msgTypes[11]
+	mi := &file_tandem_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -799,7 +853,7 @@ func (x *WatchRequest) String() string {
 func (*WatchRequest) ProtoMessage() {}
 
 func (x *WatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tandem_proto_msgTypes[11]
+	mi := &file_tandem_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -812,7 +866,7 @@ func (x *WatchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchRequest.ProtoReflect.Descriptor instead.
 func (*WatchRequest) Descriptor() ([]byte, []int) {
-	return file_tandem_proto_rawDescGZIP(), []int{11}
+	return file_tandem_proto_rawDescGZIP(), []int{12}
 }
 
 type RunRequest struct {
@@ -825,7 +879,7 @@ type RunRequest struct {
 
 func (x *RunRequest) Reset() {
 	*x = RunRequest{}
-	mi := &file_tandem_proto_msgTypes[12]
+	mi := &file_tandem_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -837,7 +891,7 @@ func (x *RunRequest) String() string {
 func (*RunRequest) ProtoMessage() {}
 
 func (x *RunRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tandem_proto_msgTypes[12]
+	mi := &file_tandem_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -850,7 +904,7 @@ func (x *RunRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunRequest.ProtoReflect.Descriptor instead.
 func (*RunRequest) Descriptor() ([]byte, []int) {
-	return file_tandem_proto_rawDescGZIP(), []int{12}
+	return file_tandem_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *RunRequest) GetProgram() string {
@@ -877,7 +931,7 @@ type RunResponse struct {
 
 func (x *RunResponse) Reset() {
 	*x = RunResponse{}
-	mi := &file_tandem_proto_msgTypes[13]
+	mi := &file_tandem_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -889,7 +943,7 @@ func (x *RunResponse) String() string {
 func (*RunResponse) ProtoMessage() {}
 
 func (x *RunResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tandem_proto_msgTypes[13]
+	mi := &file_tandem_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -902,7 +956,7 @@ func (x *RunResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunResponse.ProtoReflect.Descriptor instead.
 func (*RunResponse) Descriptor() ([]byte, []int) {
-	return file_tandem_proto_rawDescGZIP(), []int{13}
+	return file_tandem_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *RunResponse) GetOutput() string {
@@ -952,7 +1006,10 @@ const file_tandem_proto_rawDesc = "" +
 	"\x03seq\x18\x01 \x01(\x03R\x03seq\x12(\n" +
 	"\x06fields\x18\x02 \x03(\v2\x10.tandem.v1.FieldR\x06fields\x12+\n" +
 	"\arecords\x18\x03 \x03(\v2\x11.tandem.v1.RecordR\arecords\x12*\n" +
-	"\ahistory\x18\x04 \x03(\v2\x10.tandem.v1.EntryR\ahistory\"\xbc\x01\n" +
+	"\ahistory\x18\x04 \x03(\v2\x10.tandem.v1.EntryR\ahistory\"e\n" +
+	"\x06Update\x12/\n" +
+	"\bsnapshot\x18\x01 \x01(\v2\x13.tandem.v1.SnapshotR\bsnapshot\x12*\n" +
+	"\aentries\x18\x02 \x03(\v2\x10.tandem.v1.EntryR\aentries\"\xbc\x01\n" +
 	"\bProposal\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x18\n" +
 	"\aprogram\x18\x02 \x01(\tR\aprogram\x12!\n" +
@@ -989,12 +1046,12 @@ const file_tandem_proto_rawDesc = "" +
 	"\vRunResponse\x12\x16\n" +
 	"\x06output\x18\x01 \x01(\tR\x06output\x12\x1d\n" +
 	"\n" +
-	"error_code\x18\x02 \x01(\tR\terrorCode2\xfa\x01\n" +
+	"error_code\x18\x02 \x01(\tR\terrorCode2\xf8\x01\n" +
 	"\tSequencer\x127\n" +
 	"\x04Edit\x12\x16.tandem.v1.EditRequest\x1a\x17.tandem.v1.EditResponse\x129\n" +
 	"\aPropose\x12\x19.tandem.v1.ProposeRequest\x1a\x13.tandem.v1.Proposal\x12@\n" +
-	"\aApprove\x12\x19.tandem.v1.ApproveRequest\x1a\x1a.tandem.v1.ApproveResponse\x127\n" +
-	"\x05Watch\x12\x17.tandem.v1.WatchRequest\x1a\x13.tandem.v1.Snapshot0\x012>\n" +
+	"\aApprove\x12\x19.tandem.v1.ApproveRequest\x1a\x1a.tandem.v1.ApproveResponse\x125\n" +
+	"\x05Watch\x12\x17.tandem.v1.WatchRequest\x1a\x11.tandem.v1.Update0\x012>\n" +
 	"\x06Runner\x124\n" +
 	"\x03Run\x12\x15.tandem.v1.RunRequest\x1a\x16.tandem.v1.RunResponseB\fZ\n" +
 	"tandem/genb\x06proto3"
@@ -1011,52 +1068,55 @@ func file_tandem_proto_rawDescGZIP() []byte {
 	return file_tandem_proto_rawDescData
 }
 
-var file_tandem_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_tandem_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_tandem_proto_goTypes = []any{
 	(*Field)(nil),           // 0: tandem.v1.Field
 	(*Record)(nil),          // 1: tandem.v1.Record
 	(*Change)(nil),          // 2: tandem.v1.Change
 	(*Entry)(nil),           // 3: tandem.v1.Entry
 	(*Snapshot)(nil),        // 4: tandem.v1.Snapshot
-	(*Proposal)(nil),        // 5: tandem.v1.Proposal
-	(*EditRequest)(nil),     // 6: tandem.v1.EditRequest
-	(*EditResponse)(nil),    // 7: tandem.v1.EditResponse
-	(*ProposeRequest)(nil),  // 8: tandem.v1.ProposeRequest
-	(*ApproveRequest)(nil),  // 9: tandem.v1.ApproveRequest
-	(*ApproveResponse)(nil), // 10: tandem.v1.ApproveResponse
-	(*WatchRequest)(nil),    // 11: tandem.v1.WatchRequest
-	(*RunRequest)(nil),      // 12: tandem.v1.RunRequest
-	(*RunResponse)(nil),     // 13: tandem.v1.RunResponse
-	nil,                     // 14: tandem.v1.Record.ValuesEntry
-	(*structpb.Value)(nil),  // 15: google.protobuf.Value
+	(*Update)(nil),          // 5: tandem.v1.Update
+	(*Proposal)(nil),        // 6: tandem.v1.Proposal
+	(*EditRequest)(nil),     // 7: tandem.v1.EditRequest
+	(*EditResponse)(nil),    // 8: tandem.v1.EditResponse
+	(*ProposeRequest)(nil),  // 9: tandem.v1.ProposeRequest
+	(*ApproveRequest)(nil),  // 10: tandem.v1.ApproveRequest
+	(*ApproveResponse)(nil), // 11: tandem.v1.ApproveResponse
+	(*WatchRequest)(nil),    // 12: tandem.v1.WatchRequest
+	(*RunRequest)(nil),      // 13: tandem.v1.RunRequest
+	(*RunResponse)(nil),     // 14: tandem.v1.RunResponse
+	nil,                     // 15: tandem.v1.Record.ValuesEntry
+	(*structpb.Value)(nil),  // 16: google.protobuf.Value
 }
 var file_tandem_proto_depIdxs = []int32{
-	14, // 0: tandem.v1.Record.values:type_name -> tandem.v1.Record.ValuesEntry
-	15, // 1: tandem.v1.Change.old:type_name -> google.protobuf.Value
-	15, // 2: tandem.v1.Change.new:type_name -> google.protobuf.Value
+	15, // 0: tandem.v1.Record.values:type_name -> tandem.v1.Record.ValuesEntry
+	16, // 1: tandem.v1.Change.old:type_name -> google.protobuf.Value
+	16, // 2: tandem.v1.Change.new:type_name -> google.protobuf.Value
 	2,  // 3: tandem.v1.Entry.changes:type_name -> tandem.v1.Change
 	0,  // 4: tandem.v1.Snapshot.fields:type_name -> tandem.v1.Field
 	1,  // 5: tandem.v1.Snapshot.records:type_name -> tandem.v1.Record
 	3,  // 6: tandem.v1.Snapshot.history:type_name -> tandem.v1.Entry
-	2,  // 7: tandem.v1.Proposal.changes:type_name -> tandem.v1.Change
-	15, // 8: tandem.v1.EditRequest.value:type_name -> google.protobuf.Value
-	5,  // 9: tandem.v1.ApproveResponse.changed:type_name -> tandem.v1.Proposal
-	15, // 10: tandem.v1.Record.ValuesEntry.value:type_name -> google.protobuf.Value
-	6,  // 11: tandem.v1.Sequencer.Edit:input_type -> tandem.v1.EditRequest
-	8,  // 12: tandem.v1.Sequencer.Propose:input_type -> tandem.v1.ProposeRequest
-	9,  // 13: tandem.v1.Sequencer.Approve:input_type -> tandem.v1.ApproveRequest
-	11, // 14: tandem.v1.Sequencer.Watch:input_type -> tandem.v1.WatchRequest
-	12, // 15: tandem.v1.Runner.Run:input_type -> tandem.v1.RunRequest
-	7,  // 16: tandem.v1.Sequencer.Edit:output_type -> tandem.v1.EditResponse
-	5,  // 17: tandem.v1.Sequencer.Propose:output_type -> tandem.v1.Proposal
-	10, // 18: tandem.v1.Sequencer.Approve:output_type -> tandem.v1.ApproveResponse
-	4,  // 19: tandem.v1.Sequencer.Watch:output_type -> tandem.v1.Snapshot
-	13, // 20: tandem.v1.Runner.Run:output_type -> tandem.v1.RunResponse
-	16, // [16:21] is the sub-list for method output_type
-	11, // [11:16] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	4,  // 7: tandem.v1.Update.snapshot:type_name -> tandem.v1.Snapshot
+	3,  // 8: tandem.v1.Update.entries:type_name -> tandem.v1.Entry
+	2,  // 9: tandem.v1.Proposal.changes:type_name -> tandem.v1.Change
+	16, // 10: tandem.v1.EditRequest.value:type_name -> google.protobuf.Value
+	6,  // 11: tandem.v1.ApproveResponse.changed:type_name -> tandem.v1.Proposal
+	16, // 12: tandem.v1.Record.ValuesEntry.value:type_name -> google.protobuf.Value
+	7,  // 13: tandem.v1.Sequencer.Edit:input_type -> tandem.v1.EditRequest
+	9,  // 14: tandem.v1.Sequencer.Propose:input_type -> tandem.v1.ProposeRequest
+	10, // 15: tandem.v1.Sequencer.Approve:input_type -> tandem.v1.ApproveRequest
+	12, // 16: tandem.v1.Sequencer.Watch:input_type -> tandem.v1.WatchRequest
+	13, // 17: tandem.v1.Runner.Run:input_type -> tandem.v1.RunRequest
+	8,  // 18: tandem.v1.Sequencer.Edit:output_type -> tandem.v1.EditResponse
+	6,  // 19: tandem.v1.Sequencer.Propose:output_type -> tandem.v1.Proposal
+	11, // 20: tandem.v1.Sequencer.Approve:output_type -> tandem.v1.ApproveResponse
+	5,  // 21: tandem.v1.Sequencer.Watch:output_type -> tandem.v1.Update
+	14, // 22: tandem.v1.Runner.Run:output_type -> tandem.v1.RunResponse
+	18, // [18:23] is the sub-list for method output_type
+	13, // [13:18] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_tandem_proto_init() }
@@ -1064,7 +1124,7 @@ func file_tandem_proto_init() {
 	if File_tandem_proto != nil {
 		return
 	}
-	file_tandem_proto_msgTypes[10].OneofWrappers = []any{
+	file_tandem_proto_msgTypes[11].OneofWrappers = []any{
 		(*ApproveResponse_CommittedSeq)(nil),
 		(*ApproveResponse_Changed)(nil),
 	}
@@ -1074,7 +1134,7 @@ func file_tandem_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tandem_proto_rawDesc), len(file_tandem_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   15,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

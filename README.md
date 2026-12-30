@@ -1,10 +1,11 @@
 # Tandem
 
-A shared, live record table where an AI makes bulk changes by writing a program,
-and the change commits only if it still does exactly what you approved.
+A shared, live record table where a bulk change is written as a program, by a
+model or an offline stand-in, and commits only if it still does exactly what you
+approved. No real model call has been made yet.
 
-1. You ask for a bulk change. The model writes one JavaScript function,
-   `transform(records)`. It sees the schema, never record values.
+1. You ask for a bulk change. It becomes one JavaScript function,
+   `transform(records)`. A model sees the schema, never record values.
 2. The function runs in QuickJS-in-WebAssembly. Trusted code computes the diff
    (record, field, old, new).
 3. You approve the diff. Other people keep editing meanwhile.
@@ -38,6 +39,7 @@ opt into server-side refusal fallbacks.
 | `cmd/runner` | Executes programs. No credentials, no network egress |
 | `internal/sandbox` | The QuickJS setup and its limits |
 | `internal/commitlog` | DynamoDB and in-memory logs |
+| `internal/remote` | The gRPC hop to the runner |
 | `proto/tandem.proto` | gRPC services and the log entry format |
 | `web` | Next.js UI, built as a static export |
 
@@ -66,7 +68,8 @@ rejected, because dynamic import would reach QuickJS's native modules. Exception
 text never leaves the sandbox; callers get a fixed error code.
 
 **Services.** The gateway and sequencer share a token the runner does not have.
-The browser's identity comes from a signed cookie, never from a message, and the
+Watchers get the whole table once, then only the new log
+entries. The browser's identity comes from a signed cookie, never from a message, and the
 WebSocket accepts only listed origins.
 
 ## Test
@@ -77,6 +80,8 @@ go test ./internal/sequencer -run Simulation -v -sim.seeds=500
 # DynamoDB paths too:
 docker run --rm -d -p 127.0.0.1:8000:8000 amazon/dynamodb-local
 DYNAMODB_ENDPOINT=http://127.0.0.1:8000 AWS_ACCESS_KEY_ID=local AWS_SECRET_ACCESS_KEY=local AWS_REGION=us-east-1 go test ./...
+# The 500 schedules on DynamoDB Local too (takes several minutes):
+DYNAMODB_ENDPOINT=http://127.0.0.1:8000 AWS_ACCESS_KEY_ID=local AWS_SECRET_ACCESS_KEY=local AWS_REGION=us-east-1 go test ./internal/sequencer -run Simulation -v -sim.seeds=500 -sim.dynamoseeds=500
 ```
 
 The simulation runs random schedules of edits, approvals, retries, restarts and
@@ -84,6 +89,12 @@ log faults (failed, unanswered and late writes, a second writer getting in first
 then checks the invariant from the log against what each approver was shown. One
 500-schedule run (150 steps each) passed with 5,060 program commits. It also fails
 when the commit-time comparison is removed, or ignores old values.
+
+With `DYNAMODB_ENDPOINT` set, the same schedules also run against DynamoDB Local
+(10 by default, `-sim.dynamoseeds` for more). The simulation takes one step at a
+time, so a second test runs eight clients at once through the real gRPC services
+and the sandbox, and checks the same invariant. CI
+(`.github/workflows/ci.yml`) runs all of this and builds the UI.
 
 ## Experiment: program vs batch tools
 
@@ -122,7 +133,6 @@ is wrong at commit too.
 - Pending approvals are in memory. A sequencer restart means approving again.
 - One sequencer. A second one cannot corrupt the log, but there is no failover.
 - Every edit waits while a commit re-runs its program (at worst a few seconds).
-- Watchers get a whole snapshot per change, fine at this size.
 - gRPC is plaintext on the private network. No rate limit on model calls.
 - Not deployed to AWS; only DynamoDB Local has been used. No S3.
 - `npm audit` reports two advisories in Next.js's bundled build tooling; the

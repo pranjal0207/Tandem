@@ -100,9 +100,16 @@ func TestWebSocket(t *testing.T) {
 	if err := wsjson.Write(ctx, conn, edit); err != nil {
 		t.Fatal(err)
 	}
-	var snap struct{ Seq string }
-	if err := json.Unmarshal(next(t, ctx, conn, "snapshot").Data, &snap); err != nil || snap.Seq != "2" {
-		t.Fatalf("after edit: %+v %v", snap, err)
+	// After the first snapshot, only what was committed is sent.
+	var update struct {
+		Entries []struct {
+			Seq     string
+			Changes []struct{ RecordId string }
+		}
+	}
+	if err := json.Unmarshal(next(t, ctx, conn, "entries").Data, &update); err != nil || len(update.Entries) != 1 ||
+		update.Entries[0].Seq != "2" || update.Entries[0].Changes[0].RecordId != "p01" {
+		t.Fatalf("after edit: %+v %v", update, err)
 	}
 
 	// Without the token, as the runner would be, the sequencer refuses the call.
@@ -159,8 +166,8 @@ func TestAskApprove(t *testing.T) {
 
 	write(eve, clientMsg{Type: "edit", TxID: "e1", RecordID: "p02", Field: "qty", Value: 1000})
 	for { // wait until the edit is in
-		var s struct{ Seq string }
-		if json.Unmarshal(next(t, ctx, ann, "snapshot").Data, &s); s.Seq == "2" {
+		var u struct{ Entries []struct{ Seq string } }
+		if json.Unmarshal(next(t, ctx, ann, "entries").Data, &u); len(u.Entries) > 0 && u.Entries[0].Seq == "2" {
 			break
 		}
 	}
