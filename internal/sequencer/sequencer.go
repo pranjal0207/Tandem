@@ -6,6 +6,7 @@ package sequencer
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -137,7 +138,8 @@ func (s *Sequencer) snapshot() *pb.Snapshot {
 
 // publish hands every watcher the newest snapshot, dropping an unread older one,
 // so a slow watcher never blocks the writer. Callers hold mu.
-// shortcut: whole snapshot per change; send deltas when the table outgrows a few hundred rows.
+// shortcut: still builds a whole snapshot per change in memory, though Watch sends only the new
+// entries; publish just a sequence number if building it ever shows up.
 func (s *Sequencer) publish() {
 	if len(s.subs) == 0 {
 		return
@@ -166,13 +168,28 @@ func (s *Sequencer) Subscribe() (<-chan *pb.Snapshot, func()) {
 	}
 }
 
+// since copies the entries after seq from up to seq to. Entries never change once appended.
+func (s *Sequencer) since(from, to int64) []*pb.Entry {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return slices.Clone(s.entries[from:to])
+}
+
+// Watch sends the workspace once, then what was committed since the last message.
+// A slow watcher skips snapshots but no entries.
 func (s *Sequencer) Watch(_ *pb.WatchRequest, stream pb.Sequencer_WatchServer) error {
 	ch, cancel := s.Subscribe()
 	defer cancel()
+	var sent int64 // the log is seeded, so a sent snapshot is never at 0
 	for {
 		select {
 		case snap := <-ch:
-			if err := stream.Send(snap); err != nil {
+			update := &pb.Update{Snapshot: snap}
+			if sent > 0 {
+				update = &pb.Update{Entries: s.since(sent, snap.Seq)}
+			}
+			sent = snap.Seq
+			if err := stream.Send(update); err != nil {
 				return err
 			}
 		case <-stream.Context().Done():

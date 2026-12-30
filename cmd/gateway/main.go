@@ -55,7 +55,7 @@ type clientMsg struct {
 }
 
 type serverMsg struct {
-	Type    string          `json:"type"` // hello | snapshot | proposal | moved | committed | error
+	Type    string          `json:"type"` // hello | snapshot | entries | proposal | moved | committed | error
 	User    string          `json:"user,omitempty"`
 	Model   string          `json:"model,omitempty"`
 	Data    json.RawMessage `json:"data,omitempty"`
@@ -128,11 +128,15 @@ func (g *gateway) serveWS(w http.ResponseWriter, r *http.Request) {
 	go func() {
 		defer cancel()
 		for {
-			snap, err := stream.Recv()
+			update, err := stream.Recv()
 			if err != nil {
 				return
 			}
-			send(serverMsg{Type: "snapshot", Data: toJSON(snap)})
+			if update.Snapshot != nil {
+				send(serverMsg{Type: "snapshot", Data: toJSON(update.Snapshot)})
+			} else {
+				send(serverMsg{Type: "entries", Data: toJSON(update)})
+			}
 		}
 	}()
 

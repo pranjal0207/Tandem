@@ -10,6 +10,7 @@ import (
 	"flag"
 	"fmt"
 	"math/rand/v2"
+	"os"
 	"strings"
 	"testing"
 
@@ -20,7 +21,10 @@ import (
 	"tandem/internal/workspace"
 )
 
-var seeds = flag.Int("sim.seeds", 40, "number of random schedules")
+var (
+	seeds       = flag.Int("sim.seeds", 40, "number of random schedules")
+	dynamoSeeds = flag.Int("sim.dynamoseeds", 10, "how many of them also run against DynamoDB Local")
+)
 
 const steps = 150
 
@@ -44,7 +48,7 @@ var programs = []string{
 
 // chaos is a log that fails in the ways a remote one can.
 type chaos struct {
-	inner *commitlog.Memory
+	inner commitlog.Log
 	rng   *rand.Rand
 	late  []*pb.Entry // writes reported as failed that have not landed yet
 	calm  bool
@@ -132,10 +136,24 @@ type shown struct {
 }
 
 func TestSimulation(t *testing.T) {
+	t.Run("memory", func(t *testing.T) {
+		simulate(t, *seeds, func() commitlog.Log { return &commitlog.Memory{} })
+	})
+	t.Run("dynamo", func(t *testing.T) {
+		endpoint := os.Getenv("DYNAMODB_ENDPOINT")
+		if endpoint == "" {
+			t.Skip("DYNAMODB_ENDPOINT unset")
+		}
+		simulate(t, min(*seeds, *dynamoSeeds), func() commitlog.Log { return dynamoLog(t, endpoint) })
+	})
+}
+
+// simulate runs random schedules, each on its own empty log.
+func simulate(t *testing.T, schedules int, empty func() commitlog.Log) {
 	totalHits := map[string]int{}
-	for seed := range *seeds {
+	for seed := range schedules {
 		rng := rand.New(rand.NewPCG(uint64(seed), 1))
-		log := &chaos{inner: &commitlog.Memory{}, rng: rng, calm: true, hits: totalHits}
+		log := &chaos{inner: empty(), rng: rng, calm: true, hits: totalHits}
 		s := newSequencer(t, log)
 		log.calm = false
 
@@ -234,7 +252,7 @@ func TestSimulation(t *testing.T) {
 			t.Fatalf("seed %d: replay differs from the live sequencer", seed)
 		}
 	}
-	t.Logf("%d schedules of %d steps: %v", *seeds, steps, totalHits)
+	t.Logf("%d schedules of %d steps: %v", schedules, steps, totalHits)
 	// A schedule that never reaches these paths would prove nothing.
 	for _, path := range []string{"committed program", "asked to approve again", "response lost", "late write landed",
 		"other writer got in first", "restart", "approval retried after commit"} {

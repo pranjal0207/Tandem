@@ -8,11 +8,9 @@ import (
 	"net"
 	"os"
 
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
-
 	pb "tandem/gen"
 	"tandem/internal/commitlog"
+	"tandem/internal/remote"
 	"tandem/internal/rpc"
 	"tandem/internal/sequencer"
 )
@@ -38,7 +36,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	seq, err := sequencer.New(ctx, store, remoteRunner{pb.NewRunnerClient(conn)})
+	seq, err := sequencer.New(ctx, store, remote.Runner{Client: pb.NewRunnerClient(conn)})
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -50,17 +48,4 @@ func main() {
 	pb.RegisterSequencerServer(server, seq)
 	log.Printf("sequencer on %s", lis.Addr())
 	log.Fatal(server.Serve(lis))
-}
-
-type remoteRunner struct{ client pb.RunnerClient }
-
-func (r remoteRunner) Run(ctx context.Context, program, input string) (string, error) {
-	res, err := r.client.Run(ctx, &pb.RunRequest{Program: program, Input: input})
-	if err != nil {
-		return "", status.Error(codes.Unavailable, "sandbox unavailable")
-	}
-	if res.ErrorCode != "" {
-		return "", status.Errorf(codes.FailedPrecondition, "the program failed: %s", res.ErrorCode)
-	}
-	return res.Output, nil
 }

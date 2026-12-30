@@ -50,16 +50,21 @@ func (l *lossy) Append(ctx context.Context, e *pb.Entry) error {
 	return err
 }
 
+// dynamoLog returns an empty log in DynamoDB Local.
+func dynamoLog(t *testing.T, endpoint string) commitlog.Log {
+	t.Helper()
+	d, err := commitlog.NewDynamo(ctx, endpoint, "tandem-test", fmt.Sprintf("test-%d", time.Now().UnixNano()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return d
+}
+
 // logs returns an in-memory log and, when DYNAMODB_ENDPOINT is set, DynamoDB Local.
 func logs(t *testing.T) map[string]commitlog.Log {
 	out := map[string]commitlog.Log{"memory": &commitlog.Memory{}}
 	if endpoint := os.Getenv("DYNAMODB_ENDPOINT"); endpoint != "" {
-		ws := fmt.Sprintf("test-%d", time.Now().UnixNano())
-		d, err := commitlog.NewDynamo(ctx, endpoint, "tandem-test", ws)
-		if err != nil {
-			t.Fatal(err)
-		}
-		out["dynamo"] = d
+		out["dynamo"] = dynamoLog(t, endpoint)
 	} else {
 		t.Log("DYNAMODB_ENDPOINT unset: DynamoDB not tested")
 	}
